@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFB7C5">
+    <meta name="description" content="飲んべえと飲まない子を公平に割り勘する、ぽぽん国公式計算機">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <title>🍺飲んべえ割り勘ぽぽん🍶</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #FFB7C5 0%, #F5DEB3 50%, #928C36 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #FFB7C5;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .dango-flag {
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .brand {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f8f8;
+            border-radius: 10px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #FFB7C5;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .calc-button {
+            width: 100%;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FFB7C5, #F5DEB3);
+            color: #333;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .calc-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 183, 197, 0.4);
+        }
+
+        .calc-button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 25px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 10px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF6B6B;
+        }
+
+        .total-check {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .reset-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #90EE90;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+
+        .reset-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .error {
+            color: #FF6B6B;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .input-group input {
+                font-size: 16px;
+                padding: 12px;
+            }
+
+            .calc-button {
+                font-size: 18px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="dango-flag">🍡</div>
+            <h1>🍺飲んべえ割り勘ぽぽん🍶</h1>
+            <div class="brand">
+                🍡三色団子フラッグシップ Vol.2🍡<br>
+                developed in ぽぽん国 🐻 powered by Claude 🤖
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">💰 会計情報</div>
+            <div class="input-group">
+                <label for="total">総額（円）</label>
+                <input type="number" id="total" placeholder="80000" min="0">
+                <div class="error" id="totalError">総額を入力してください</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">👥 人数内訳</div>
+            <div class="input-group">
+                <label for="drinkers">🍺 飲んべえ人数</label>
+                <input type="number" id="drinkers" placeholder="5" min="0">
+                <div class="error" id="drinkersError">人数を入力してください</div>
+            </div>
+            <div class="input-group">
+                <label for="extra">🍺 飲んべえ追加料金（円/人）</label>
+                <input type="number" id="extra" placeholder="5000" min="0">
+                <div class="error" id="extraError">追加料金を入力してください</div>
+            </div>
+            <div class="input-group">
+                <label for="nonDrinkers">🥤 飲まない子人数</label>
+                <input type="number" id="nonDrinkers" placeholder="3" min="0">
+                <div class="error" id="nonDrinkersError">人数を入力してください</div>
+            </div>
+        </div>
+
+        <button class="calc-button" onclick="calculate()">計算する‼️ぽぽん‼️</button>
+
+        <div class="result" id="result">
+            <div class="result-title">【計算結果】ぽぽん‼️</div>
+            <div class="result-item">
+                <span class="result-label">🍺 飲んべえ1人</span>
+                <span class="result-value" id="drinkerAmount">0円</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">🥤 飲まない子1人</span>
+                <span class="result-value" id="nonDrinkerAmount">0円</span>
+            </div>
+            <div class="total-check">
+                合計確認：<strong id="totalCheck">0円</strong><br>
+                <span style="font-size: 12px;">（総額と一致‼️ぽぽん‼️）</span>
+            </div>
+            <button class="reset-button" onclick="reset()">もう一回‼️ぽぽん‼️</button>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker登録
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed'));
+        }
+
+        function calculate() {
+            // エラーメッセージをリセット
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('show'));
+
+            // 入力値を取得
+            const total = parseFloat(document.getElementById('total').value);
+            const drinkers = parseInt(document.getElementById('drinkers').value);
+            const extra = parseFloat(document.getElementById('extra').value);
+            const nonDrinkers = parseInt(document.getElementById('nonDrinkers').value);
+
+            // バリデーション
+            let hasError = false;
+
+            if (!total || total <= 0) {
+                document.getElementById('totalError').classList.add('show');
+                hasError = true;
+            }
+
+            if (!drinkers && drinkers !== 0) {
+                document.getElementById('drinkersError').classList.add('show');
+                hasError = true;
+            }
+
+            if (!extra && extra !== 0) {
+                document.getElementById('extraError').classList.add('show');
+                hasError = true;
+            }
+
+            if (!nonDrinkers && nonDrinkers !== 0) {
+                document.getElementById('nonDrinkersError').classList.add('show');
+                hasError = true;
+            }
+
+            if (drinkers + nonDrinkers === 0) {
+                alert('人数を1人以上入力してください‼️');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // 計算
+            const totalPeople = drinkers + nonDrinkers;
+            const extraTotal = drinkers * extra;
+            const baseAmount = total - extraTotal;
+            const perPerson = baseAmount / totalPeople;
+            const drinkerAmount = perPerson + extra;
+            const nonDrinkerAmount = perPerson;
+
+            // 結果を表示
+            document.getElementById('drinkerAmount').textContent = Math.round(drinkerAmount).toLocaleString() + '円';
+            document.getElementById('nonDrinkerAmount').textContent = Math.round(nonDrinkerAmount).toLocaleString() + '円';
+            
+            // 合計確認
+            const totalCheck = Math.round(drinkerAmount * drinkers + nonDrinkerAmount * nonDrinkers);
+            document.getElementById('totalCheck').textContent = totalCheck.toLocaleString() + '円';
+
+            // 結果を表示
+            document.getElementById('result').classList.add('show');
+
+            // 結果まで自動スクロール
+            setTimeout(() => {
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function reset() {
+            // 入力欄をクリア
+            document.getElementById('total').value = '';
+            document.getElementById('drinkers').value = '';
+            document.getElementById('extra').value = '';
+            document.getElementById('nonDrinkers').value = '';
+
+            // 結果を非表示
+            document.getElementById('result').classList.remove('show');
+
+            // エラーメッセージをリセット
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('show'));
+
+            // ページトップにスクロール
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Enterキーで計算実行
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculate();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
